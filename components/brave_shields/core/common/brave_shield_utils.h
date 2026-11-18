@@ -53,7 +53,7 @@ mojom::ContentSettingSource ConvertSettingsSource(
 url::Origin GetFirstPartyOriginForShields(
     const GURL& request_url,
     base::optional_ref<const url::Origin> request_initiator,
-    const std::optional<url::Origin>& top_frame_origin,
+    base::optional_ref<const url::Origin> top_frame_origin,
     bool is_main_frame);
 
 }  // namespace brave_shields
