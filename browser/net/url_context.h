@@ -89,6 +89,10 @@ class BraveRequestInfo {
   const std::optional<url::Origin>& request_initiator() const;
   void set_request_initiator(const std::optional<url::Origin>& value);
 
+  // The origin of the top-level frame the request belongs to, when known.
+  const std::optional<url::Origin>& top_frame_origin() const;
+  void set_top_frame_origin(const std::optional<url::Origin>& value);
+
   // The origin to treat as first party when applying Shields rules to this
   // request. See `brave_shields::GetFirstPartyOriginForShields()`.
   url::Origin first_party_origin_for_shields() const;
@@ -227,6 +231,7 @@ class BraveRequestInfo {
   GURL tab_origin_;
   GURL tab_url_;
   std::optional<url::Origin> request_initiator_;
+  std::optional<url::Origin> top_frame_origin_;
 
   bool internal_redirect_ = false;
   GURL redirect_source_;

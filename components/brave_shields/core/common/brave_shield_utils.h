@@ -43,13 +43,17 @@ mojom::ContentSettingSource ConvertSettingsSource(
     const content_settings::SettingSource source);
 
 // Returns the origin to treat as first party when applying Shields rules to a
-// request. Main frames use the request URL's origin, unless it is opaque.
-// Subframes, subresources and main frames with an opaque request URL origin
-// use the request initiator when there is one. Shields ignores sandboxing, so
-// an opaque result is replaced by its precursor origin when it has one.
+// request. This is the top-level site that Shields settings are looked up for.
+// Main frames use the request URL's origin, unless it is opaque, in which case
+// the request initiator is used when there is one. Subframes and subresources
+// use the top frame origin. When there is no top frame origin they use the
+// request initiator, then the request URL's origin. Shields ignores
+// sandboxing, so an opaque result is replaced by its precursor origin when it
+// has one. An opaque top frame origin without a precursor stays opaque.
 url::Origin GetFirstPartyOriginForShields(
     const GURL& request_url,
     base::optional_ref<const url::Origin> request_initiator,
+    const std::optional<url::Origin>& top_frame_origin,
     bool is_main_frame);
 
 }  // namespace brave_shields

@@ -135,10 +135,21 @@ void BraveRequestInfo::set_request_initiator(
   request_initiator_ = value;
 }
 
+const std::optional<url::Origin>& BraveRequestInfo::top_frame_origin() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return top_frame_origin_;
+}
+
+void BraveRequestInfo::set_top_frame_origin(
+    const std::optional<url::Origin>& value) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  top_frame_origin_ = value;
+}
+
 url::Origin BraveRequestInfo::first_party_origin_for_shields() const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   return brave_shields::GetFirstPartyOriginForShields(
-      request_url_, request_initiator_,
+      request_url_, request_initiator_, top_frame_origin_,
       resource_type_ == blink::mojom::ResourceType::kMainFrame);
 }
 
@@ -512,6 +523,7 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
         isolation_info->network_anonymization_key());
     ctx->set_tab_origin(
         isolation_info->top_frame_origin().value_or(url::Origin()).GetURL());
+    ctx->set_top_frame_origin(isolation_info->top_frame_origin());
   }
   // TODO(iefremov): We still need this for WebSockets, currently
   // |AddChannelRequest| provides only old-fashioned |site_for_cookies|.
@@ -522,6 +534,13 @@ std::unique_ptr<brave::BraveRequestInfo> BraveRequestInfo::MakeCTX(
     if (contents) {
       ctx->set_tab_origin(
           url::Origin::Create(contents->GetLastCommittedURL()).GetURL());
+    }
+  }
+  if (!ctx->top_frame_origin()) {
+    if (auto* render_frame_host = content::RenderFrameHost::FromFrameToken(
+            ctx->render_frame_token())) {
+      ctx->set_top_frame_origin(
+          render_frame_host->GetOutermostMainFrame()->GetLastCommittedOrigin());
     }
   }
   // Shared and service worker WebSockets have no frame, so fall back to the

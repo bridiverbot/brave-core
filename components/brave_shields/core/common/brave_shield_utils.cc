@@ -147,12 +147,19 @@ url::Origin GetPrecursorOriginIfOpaque(const url::Origin& origin) {
 url::Origin GetFirstPartyOriginForShields(
     const GURL& request_url,
     base::optional_ref<const url::Origin> request_initiator,
+    const std::optional<url::Origin>& top_frame_origin,
     bool is_main_frame) {
   url::Origin request_origin = url::Origin::Create(request_url);
-  const bool use_initiator_origin =
-      request_initiator && (!is_main_frame || request_origin.opaque());
-  return GetPrecursorOriginIfOpaque(use_initiator_origin ? *request_initiator
-                                                         : request_origin);
+  if (is_main_frame) {
+    return GetPrecursorOriginIfOpaque(
+        request_origin.opaque() && request_initiator ? *request_initiator
+                                                     : request_origin);
+  }
+  if (top_frame_origin) {
+    return GetPrecursorOriginIfOpaque(*top_frame_origin);
+  }
+  return GetPrecursorOriginIfOpaque(request_initiator ? *request_initiator
+                                                      : request_origin);
 }
 
 }  // namespace brave_shields
