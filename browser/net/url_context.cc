@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "base/notreached.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
@@ -141,9 +142,9 @@ const std::optional<url::Origin>& BraveRequestInfo::top_frame_origin() const {
 }
 
 void BraveRequestInfo::set_top_frame_origin(
-    const std::optional<url::Origin>& value) {
+    std::optional<url::Origin> value) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  top_frame_origin_ = value;
+  top_frame_origin_ = std::move(value);
 }
 
 url::Origin BraveRequestInfo::first_party_origin_for_shields() const {
