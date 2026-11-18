@@ -2313,18 +2313,6 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleNestedFrameUsesTopFrame) {
       "||example.com^$third-party,csp=script-src 'nonce-abcdef' "
       "'unsafe-eval' 'self'");
 
-  auto add_frame = [](const content::ToRenderFrameHost& parent,
-                      const GURL& url) {
-    ASSERT_TRUE(ExecJs(parent, content::JsReplace(R"(
-      new Promise(resolve => {
-        const frame = document.createElement('iframe');
-        frame.onload = () => resolve(true);
-        frame.src = $1;
-        document.body.appendChild(frame);
-      }))",
-                                                  url)));
-  };
-
   const GURL url =
       embedded_test_server()->GetURL("example.com", "/csp_rules.html");
 
@@ -2332,11 +2320,11 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleNestedFrameUsesTopFrame) {
     // example.com frame nested in an example.com frame on a.com. The nested
     // frame is third-party to a.com, so the rule matches.
     NavigateToURL(embedded_test_server()->GetURL("a.com", "/simple.html"));
-    add_frame(web_contents(), url);
+    ASSERT_NO_FATAL_FAILURE(AddFrame(web_contents(), url));
     content::RenderFrameHost* outer_frame =
         content::ChildFrameAt(web_contents(), 0);
     ASSERT_TRUE(outer_frame);
-    add_frame(outer_frame, url);
+    ASSERT_NO_FATAL_FAILURE(AddFrame(outer_frame, url));
     content::RenderFrameHost* frame = content::ChildFrameAt(outer_frame, 0);
     ASSERT_TRUE(frame);
     ASSERT_TRUE(ExecJs(frame, "window.allLoaded"));
@@ -2349,12 +2337,13 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleNestedFrameUsesTopFrame) {
     // frame is first-party to example.com, so the rule does not match.
     NavigateToURL(
         embedded_test_server()->GetURL("example.com", "/simple.html"));
-    add_frame(web_contents(),
-              embedded_test_server()->GetURL("a.com", "/simple.html"));
+    ASSERT_NO_FATAL_FAILURE(AddFrame(
+        web_contents(),
+        embedded_test_server()->GetURL("a.com", "/simple.html")));
     content::RenderFrameHost* outer_frame =
         content::ChildFrameAt(web_contents(), 0);
     ASSERT_TRUE(outer_frame);
-    add_frame(outer_frame, url);
+    ASSERT_NO_FATAL_FAILURE(AddFrame(outer_frame, url));
     content::RenderFrameHost* frame = content::ChildFrameAt(outer_frame, 0);
     ASSERT_TRUE(frame);
     ASSERT_TRUE(ExecJs(frame, "window.allLoaded"));
@@ -2381,24 +2370,12 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceTest, CspRuleOpaqueTopFrame) {
                    .GetTupleOrPrecursorTupleIfOpaque()
                    .IsValid());
 
-  auto add_frame = [](const content::ToRenderFrameHost& parent,
-                      const GURL& url) {
-    ASSERT_TRUE(ExecJs(parent, content::JsReplace(R"(
-      new Promise(resolve => {
-        const frame = document.createElement('iframe');
-        frame.onload = () => resolve(true);
-        frame.src = $1;
-        document.body.appendChild(frame);
-      }))",
-                                                  url)));
-  };
-
   // example.com frame nested in an example.com frame. The nested frame is
   // third-party to the opaque top frame, so the rule matches.
-  add_frame(main_frame, url);
+  ASSERT_NO_FATAL_FAILURE(AddFrame(main_frame, url));
   content::RenderFrameHost* outer_frame = content::ChildFrameAt(main_frame, 0);
   ASSERT_TRUE(outer_frame);
-  add_frame(outer_frame, url);
+  ASSERT_NO_FATAL_FAILURE(AddFrame(outer_frame, url));
   content::RenderFrameHost* frame = content::ChildFrameAt(outer_frame, 0);
   ASSERT_TRUE(frame);
   ASSERT_TRUE(ExecJs(frame, "window.allLoaded"));
